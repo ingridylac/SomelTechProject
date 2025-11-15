@@ -1,0 +1,55 @@
+﻿@model SomelTechProject.Models.Plano
+@using System.Globalization
+@{
+    ViewData["Title"] = "Detalhes do Plano";
+    bool logged = User?.Identity?.IsAuthenticated ?? false;
+    var returnUrl = Url.Action("Create", "Assinaturas", new { planoId = Model.PlanoId });
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0">@Model.Nome</h2>
+    <a class="btn btn-outline-secondary btn-sm" href="@Url.Action("Index", "Planos")">Voltar</a>
+</div>
+
+<div class="card border-0 shadow-sm mb-3">
+    <div class="card-body">
+        <div class="d-flex justify-content-between align-items-start">
+            <div>
+                <span class="badge bg-dark">@Model.PlanType?.Name</span>
+                <div class="fs-3 fw-semibold mt-2">
+                    @Model.PrecoMensal.ToString("C", CultureInfo.GetCultureInfo("pt-BR"))
+                    <small class="text-muted fs-6">/mês</small>
+                </div>
+                <div class="mt-2">
+                    <span class="badge @(Model.StatusPlano == "ATIVO" ? "bg-success" : "bg-secondary")">@Model.StatusPlano</span>
+                </div>
+            </div>
+
+            <div class="text-end">
+                @if (logged && Model.StatusPlano == "ATIVO")
+                {
+                    <a class="btn btn-dark" asp-controller="Assinaturas" asp-action="Create" asp-route-planoId="@Model.PlanoId">Assinar</a>
+                }
+                else if (!logged)
+                {
+                    <a class="btn btn-dark" asp-controller="Account" asp-action="Login" asp-route-returnUrl="@returnUrl">Entrar para assinar</a>
+                    <div class="small mt-1">
+                        Não é cliente? <a asp-controller="Account" asp-action="Register">Crie sua conta</a>.
+                    </div>
+                }
+                else
+                {
+                    <button class="btn btn-secondary" disabled>Indisponível</button>
+                }
+            </div>
+        </div>
+
+        @* Se quiser renderizar regras do JSON, manter seu trecho anterior *@
+        @if (!string.IsNullOrWhiteSpace(Model.RegrasJson))
+        {
+            <hr />
+            <h5>Regras</h5>
+            <pre class="bg-light p-3 rounded border">@Model.RegrasJson</pre>
+        }
+    </div>
+</div>

@@ -1,0 +1,147 @@
+﻿@model SomelTechProject.Models.Fatura
+@using System.Globalization
+@{
+    ViewData["Title"] = "Detalhes da Fatura";
+    var pagamentos = ViewBag.Pagamentos as IEnumerable<SomelTechProject.Models.Pagamento> ?? Enumerable.Empty<SomelTechProject.Models.Pagamento>();
+    decimal saldo = ViewBag.Saldo ?? 0m;
+}
+
+@if (TempData["MsgOk"] != null)
+{
+    <div class="alert alert-success">@TempData["MsgOk"]</div>
+}
+@if (TempData["MsgError"] != null)
+{
+    <div class="alert alert-danger">@TempData["MsgError"]</div>
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0">Fatura #@Model.FaturaId</h2>
+    <a class="btn btn-outline-secondary btn-sm" href="@Url.Action("Index", "Faturas")">Voltar</a>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <h6 class="fw-semibold mb-3">Resumo</h6>
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">Cliente</dt>
+                    <dd class="col-sm-8">@Model.Assinatura?.Cliente?.Nome</dd>
+                    <dt class="col-sm-4">Assinatura</dt>
+                    <dd class="col-sm-8">@Model.AssinaturaId</dd>
+                    <dt class="col-sm-4">Competência</dt>
+                    <dd class="col-sm-8">@Model.Competencia</dd>
+                    <dt class="col-sm-4">Vencimento</dt>
+                    <dd class="col-sm-8">@Model.Vencimento.ToString("dd/MM/yyyy")</dd>
+                    <dt class="col-sm-4">Status</dt>
+                    <dd class="col-sm-8">
+                        @{
+                            var badge = Model.Status?.Name switch
+                            {
+                                "PAGA" => "bg-success",
+                                "ABERTA" => "bg-secondary",
+                                "VENCIDA" => "bg-danger",
+                                "CANCELADA" => "bg-dark",
+                                _ => "bg-light text-dark"
+                            };
+                        }
+                        <span class="badge @badge">@Model.Status?.Name</span>
+                    </dd>
+                    <dt class="col-sm-4">Valor</dt>
+                    <dd class="col-sm-8">@Model.Valor.ToString("C", CultureInfo.GetCultureInfo("pt-BR"))</dd>
+                    <dt class="col-sm-4">Descontos</dt>
+                    <dd class="col-sm-8">@Model.Descontos.ToString("C", CultureInfo.GetCultureInfo("pt-BR"))</dd>
+                </dl>
+                <hr />
+                <div class="d-flex justify-content-between">
+                    <div class="fw-semibold">Saldo em aberto</div>
+                    <div class="fw-semibold">@saldo.ToString("C", CultureInfo.GetCultureInfo("pt-BR"))</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm mt-3">
+            <div class="card-body">
+                <h6 class="fw-semibold mb-3">Pagamentos</h6>
+                @if (!pagamentos.Any())
+                {
+                    <div class="alert alert-light border">Nenhum pagamento aprovado.</div>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table align-middle">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Data</th>
+                                    <th>Método</th>
+                                    <th class="text-end">Valor</th>
+                                    <th>Status</th>
+                                    <th>Transação</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var p in pagamentos)
+                                {
+                                    <tr>
+                                        <td>@p.PagamentoId</td>
+                                        <td>@p.DataPagamento.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
+                                        <td>@p.Metodo</td>
+                                        <td class="text-end">@p.ValorPago.ToString("C", CultureInfo.GetCultureInfo("pt-BR"))</td>
+                                        <td>@p.Status</td>
+                                        <td>@p.TransacaoId</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <h6 class="fw-semibold mb-3">Ações</h6>
+
+                <form class="mb-2" asp-action="GerarMensal" method="post">
+                    <input type="hidden" name="assinaturaId" value="@Model.AssinaturaId" />
+                    <input type="hidden" name="returnUrl" value="@Url.Action("Details", "Faturas", new { id = Model.FaturaId })" />
+                    <div class="input-group">
+                        <span class="input-group-text">Competência</span>
+                        <input name="competencia" class="form-control" placeholder="AAAA-MM" value="@Model.Competencia" />
+                        <button class="btn btn-outline-dark" type="submit">Gerar</button>
+                    </div>
+                    <div class="form-text">Gera (ou ignora se já existir) uma fatura para a competência.</div>
+                </form>
+
+                <form class="mb-3" asp-action="GerarAno" method="post">
+                    <input type="hidden" name="assinaturaId" value="@Model.AssinaturaId" />
+                    <input type="hidden" name="returnUrl" value="@Url.Action("Details", "Faturas", new { id = Model.FaturaId })" />
+                    <div class="input-group">
+                        <span class="input-group-text">Ano</span>
+                        <input name="ano" type="number" class="form-control" min="2000" max="2100" value="@DateTime.UtcNow.Year" />
+                        <button class="btn btn-outline-dark" type="submit">Gerar 12 meses</button>
+                    </div>
+                </form>
+
+                <form asp-action="PagarPix" method="post" onsubmit="return confirm('Registrar pagamento PIX do saldo em aberto?');">
+                    <input type="hidden" name="faturaId" value="@Model.FaturaId" />
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-dark" @(saldo <= 0 ? "disabled" : "")>
+                            Quitar por PIX (@saldo.ToString("C", CultureInfo.GetCultureInfo("pt-BR")))
+                        </button>
+                    </div>
+                </form>
+
+                <div class="alert alert-light border small mt-3">
+                    <div>• Para pagamento parcial, registre via <em>Pagamentos</em> (futuro controller) com o valor desejado.</div>
+                    <div>• O botão acima usa a SP <code>sp_RegistrarPagamentoPix</code> com o saldo restante.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

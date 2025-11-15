@@ -1,0 +1,60 @@
+﻿@{
+    ViewData["Title"] = "Confirmar Assinatura";
+    var plano = ViewBag.Plano as SomelTechProject.Models.Plano;
+}
+
+<h2>Confirmar Assinatura</h2>
+
+@if (plano == null)
+{
+    <div class="alert alert-danger">Plano não encontrado.</div>
+}
+else
+{
+    <div class="card border-0 shadow-sm mb-3">
+        <div class="card-body">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="badge bg-dark">@plano.PlanType?.Name</div>
+                    <h4 class="mt-2 mb-1">@plano.Nome</h4>
+                    <div class="text-muted">Valor mensal: @plano.PrecoMensal.ToString("C")</div>
+                </div>
+                <a class="btn btn-outline-dark" asp-controller="Planos" asp-action="Detalhes" asp-route-id="@plano.PlanoId">Ver detalhes</a>
+            </div>
+        </div>
+    </div>
+
+    <form asp-action="Create" method="post" class="card border-0 shadow-sm">
+        <div class="card-body">
+            <input type="hidden" name="planoId" value="@plano.PlanoId" />
+
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">Dia de vencimento</label>
+                    <select class="form-select" name="diaVencimento">
+                        @for (int d = 1; d <= 28; d++)
+                        {
+                            if (d == 10)
+                            {
+                                <option value="@d" selected>@d</option>
+                            }
+                            else
+                            {
+                                <option value="@d">@d</option>
+                            }
+                        }
+                    </select>
+                    <div class="form-text">
+                        Para evitar meses com menos dias, o vencimento vai até 28.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card-footer d-flex justify-content-end gap-2">
+            <a class="btn btn-outline-secondary" asp-controller="Planos" asp-action="Index">Cancelar</a>
+            <button class="btn btn-dark" type="submit">Confirmar Assinatura</button>
+        </div>
+        @Html.AntiForgeryToken()
+    </form>
+}

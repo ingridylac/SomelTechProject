@@ -1,0 +1,36 @@
+﻿@model SomelTechProject.ViewModels.LoginVM
+@{
+    ViewData["Title"] = "Entrar";
+    var returnUrl = ViewBag.ReturnUrl as string;
+}
+
+<h2>Entrar</h2>
+
+<div class="card border-0 shadow-sm mt-3">
+    <div class="card-body">
+        <form asp-action="Login" method="post">
+            <input type="hidden" name="returnUrl" value="@returnUrl" />
+            <div class="mb-3">
+                <label asp-for="Email" class="form-label"></label>
+                <input asp-for="Email" class="form-control" />
+                <span asp-validation-for="Email" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Senha" class="form-label"></label>
+                <input asp-for="Senha" class="form-control" />
+                <span asp-validation-for="Senha" class="text-danger"></span>
+            </div>
+            <div class="form-check mb-3">
+                <input asp-for="LembrarMe" class="form-check-input" />
+                <label asp-for="LembrarMe" class="form-check-label"></label>
+            </div>
+            <div class="d-flex justify-content-between align-items-center">
+                <button class="btn btn-dark" type="submit">Entrar</button>
+                <div class="small">
+                    <a asp-action="Register">Não é cliente ainda?</a>
+                </div>
+            </div>
+            @Html.AntiForgeryToken()
+        </form>
+    </div>
+</div>

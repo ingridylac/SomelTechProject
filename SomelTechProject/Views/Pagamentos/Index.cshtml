@@ -1,0 +1,88 @@
+﻿@model IEnumerable<SomelTechProject.Models.Pagamento>
+@using System.Globalization
+@{
+    ViewData["Title"] = "Pagamentos";
+}
+
+@if (TempData["MsgOk"] != null)
+{
+    <div class="alert alert-success">@TempData["MsgOk"]</div>
+}
+@if (TempData["MsgError"] != null)
+{
+    <div class="alert alert-danger">@TempData["MsgError"]</div>
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Pagamentos</h2>
+    <a class="btn btn-dark" href="@Url.Action("Create","Pagamentos")">Novo Pagamento</a>
+</div>
+
+<form method="get" class="row g-2 mb-3">
+    <div class="col-md-4">
+        <select name="faturaId" class="form-select" asp-items="ViewBag.Faturas">
+            <option value="">-- Fatura --</option>
+        </select>
+    </div>
+    <div class="col-md-4">
+        <select name="clienteId" class="form-select" asp-items="ViewBag.Clientes">
+            <option value="">-- Cliente --</option>
+        </select>
+    </div>
+    <div class="col-md-2 d-grid">
+        <button class="btn btn-dark" type="submit">Filtrar</button>
+    </div>
+</form>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-light border">Nenhum pagamento encontrado.</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Cliente</th>
+                    <th>Fatura</th>
+                    <th>Data</th>
+                    <th>Método</th>
+                    <th>Status</th>
+                    <th class="text-end">Valor</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var p in Model)
+                {
+                    <tr>
+                        <td>@p.PagamentoId</td>
+                        <td>@p.Fatura?.Assinatura?.Cliente?.Nome</td>
+                        <td>@p.Fatura?.Competencia</td>
+                        <td>@p.DataPagamento.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
+                        <td>@p.Metodo</td>
+                        <td>
+                            @{
+                                var badge = p.Status switch
+                                {
+                                    "APROVADO" => "bg-success",
+                                    "PENDENTE" => "bg-secondary",
+                                    "ESTORNADO" => "bg-dark",
+                                    "FALHOU" => "bg-danger",
+                                    _ => "bg-light text-dark"
+                                };
+                            }
+                            <span class="badge @badge">@p.Status</span>
+                        </td>
+                        <td class="text-end">@p.ValorPago.ToString("C", CultureInfo.GetCultureInfo("pt-BR"))</td>
+                        <td class="text-end">
+                            <a class="btn btn-sm btn-outline-dark" href="@Url.Action("Details","Pagamentos", new { id = p.PagamentoId })">Detalhes</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

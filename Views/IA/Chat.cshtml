@@ -1,0 +1,61 @@
+﻿@{
+    ViewData["Title"] = "Suporte Inteligente";
+    long sessaoId = ViewBag.SessaoId;
+}
+
+<h2 class="mb-4 text-center fw-bold">Assistente Virtual SomelTech 🤖</h2>
+
+<div id="chatContainer" class="chat-container border rounded shadow-sm bg-white mb-3 p-3">
+    <div id="chatMessages" class="chat-messages"></div>
+</div>
+
+<form id="chatForm" class="d-flex">
+    <input type="hidden" id="sessaoId" value="@sessaoId" />
+    <input type="text" id="mensagem" class="form-control" placeholder="Digite sua dúvida..." autocomplete="off" />
+    <button type="submit" class="btn btn-dark ms-2">Enviar</button>
+</form>
+
+@section Scripts {
+    <script>
+        const form = document.getElementById('chatForm');
+        const msgInput = document.getElementById('mensagem');
+        const msgs = document.getElementById('chatMessages');
+        const sessaoId = document.getElementById('sessaoId').value;
+
+        form.addEventListener('submit', async e => {
+            e.preventDefault();
+            const texto = msgInput.value.trim();
+            if (!texto) return;
+
+            addMsg('user', texto);
+            msgInput.value = '';
+
+            const res = await fetch('/IA/EnviarMensagem', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: `sessaoId=${sessaoId}&mensagem=${encodeURIComponent(texto)}`
+            });
+
+            const data = await res.json();
+            addMsg('ia', data.resposta);
+        });
+
+        function addMsg(tipo, texto) {
+            const div = document.createElement('div');
+            div.className = tipo === 'user' ? 'msg msg-user' : 'msg msg-ia';
+            div.innerHTML = `<p>${texto}</p>`;
+            msgs.appendChild(div);
+            msgs.scrollTop = msgs.scrollHeight;
+        }
+    </script>
+}
+
+<style>
+    .chat-container {
+        height: 400px;
+        overflow-y: auto;
+    }
+    .msg { margin: 8px 0; max-width: 80%; padding: 10px 14px; border-radius: 12px; }
+    .msg-user { background-color: #0d6efd; color: white; margin-left: auto; text-align: right; }
+    .msg-ia { background-color: #f1f1f1; color: #333; margin-right: auto; text-align: left; }
+</style>

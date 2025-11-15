@@ -1,0 +1,96 @@
+﻿@model SomelTechProject.ViewModels.ContactVM
+@{
+    ViewData["Title"] = "Contato";
+}
+
+@if (TempData["MsgOk"] != null)
+{
+    <div class="alert alert-success">@TempData["MsgOk"]</div>
+}
+@if (TempData["MsgError"] != null)
+{
+    <div class="alert alert-danger">@TempData["MsgError"]</div>
+}
+
+<div class="row">
+    <div class="col-lg-7">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <h2 class="mb-3">Fale com a SomelTech</h2>
+                <form asp-action="Contact" method="post" novalidate>
+                    <div class="mb-3">
+                        <label asp-for="Nome" class="form-label">Nome</label>
+                        <input asp-for="Nome" class="form-control" />
+                        <span asp-validation-for="Nome" class="text-danger"></span>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-7 mb-3">
+                            <label asp-for="Email" class="form-label">Email</label>
+                            <input asp-for="Email" class="form-control" />
+                            <span asp-validation-for="Email" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-5 mb-3">
+                            <label asp-for="Telefone" class="form-label">Telefone</label>
+                            <input asp-for="Telefone" class="form-control" id="contatoTelefone" placeholder="(00) 00000-0000" />
+                            <span asp-validation-for="Telefone" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Assunto" class="form-label">Assunto</label>
+                        <input asp-for="Assunto" class="form-control" />
+                        <span asp-validation-for="Assunto" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Mensagem" class="form-label">Mensagem</label>
+                        <textarea asp-for="Mensagem" rows="5" class="form-control"></textarea>
+                        <span asp-validation-for="Mensagem" class="text-danger"></span>
+                    </div>
+
+                    <div class="d-flex justify-content-end">
+                        <button class="btn btn-dark" type="submit">Enviar</button>
+                    </div>
+
+                    @Html.AntiForgeryToken()
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <h5 class="mb-2">Outros canais</h5>
+                <ul class="list-unstyled">
+                    <li><i class="bi bi-envelope"></i> suporte@someltech.com.br</li>
+                    <li><i class="bi bi-telephone"></i> (11) 4000-0000</li>
+                    <li><i class="bi bi-whatsapp"></i> (11) 9 9999-9999</li>
+                </ul>
+                <hr />
+                <div class="small text-muted">
+                    Responderemos sua mensagem no menor prazo possível. Em horário comercial,
+                    o tempo médio de resposta é de 24h.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        // máscara básica para telefone
+        function onlyDigits(s){ return (s||"").replace(/\D/g,""); }
+        function maskPhone(v){
+            v = onlyDigits(v).slice(0,11);
+            if (v.length <= 10) return v.replace(/(\d{2})(\d{4})(\d{0,4})/, "($1) $2-$3").trim();
+            return v.replace(/(\d{2})(\d{5})(\d{0,4})/, "($1) $2-$3").trim();
+        }
+        (function(){
+            const tel = document.getElementById('contatoTelefone');
+            if(tel){ tel.addEventListener('input', ()=> tel.value = maskPhone(tel.value)); }
+        })();
+    </script>
+}

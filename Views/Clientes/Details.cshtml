@@ -1,0 +1,166 @@
+﻿@model SomelTechProject.Models.Cliente
+@{
+    ViewData["Title"] = "Detalhes do Cliente";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0">@Model.Nome</h2>
+    <div class="d-flex gap-2">
+        <a class="btn btn-outline-dark btn-sm" href="@Url.Action("Edit","Clientes", new { id = Model.ClienteId })">
+            <i class="bi bi-pencil"></i> Editar
+        </a>
+        <a class="btn btn-outline-secondary btn-sm" href="@Url.Action("Index","Clientes")">Voltar</a>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <h6 class="fw-semibold mb-3">Dados pessoais</h6>
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">ID</dt><dd class="col-sm-8">@Model.ClienteId</dd>
+                    <dt class="col-sm-4">Tipo</dt><dd class="col-sm-8">@Model.TipoPessoa</dd>
+                    <dt class="col-sm-4">CPF/CNPJ</dt><dd class="col-sm-8">@Model.CpfCnpj</dd>
+                    <dt class="col-sm-4">Email</dt><dd class="col-sm-8">@Model.Email</dd>
+                    <dt class="col-sm-4">Telefone</dt><dd class="col-sm-8">@Model.Telefone</dd>
+                    <dt class="col-sm-4">Status</dt><dd class="col-sm-8">@(Model.Status ? "Ativo" : "Inativo")</dd>
+                    <dt class="col-sm-4">Criado em</dt><dd class="col-sm-8">@Model.CriadoEm.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h6 class="fw-semibold mb-0">Endereços</h6>
+                </div>
+
+                @if (!(Model.Enderecos?.Any() ?? false))
+                {
+                    <div class="alert alert-light border">Sem endereços cadastrados.</div>
+                }
+                else
+                {
+                    <div class="list-group mb-3">
+                        @foreach (var e in Model.Enderecos!)
+                        {
+                            <div class="list-group-item">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div>
+                                        <div class="small text-muted mb-1">@e.Tipo</div>
+                                        <div class="fw-semibold">@e.Logradouro, @e.Numero @e.Complemento</div>
+                                        <div class="small">@e.Bairro — @e.Cidade/@e.UF — CEP: @e.CEP</div>
+                                    </div>
+                                    <div class="ms-3">
+                                        <a class="btn btn-sm btn-outline-dark" href="@Url.Action("EditEndereco","Clientes", new { enderecoId = e.EnderecoId })">Editar</a>
+                                        <form class="d-inline" asp-action="RemoveEndereco" asp-controller="Clientes" method="post" onsubmit="return confirm('Remover este endereço?');">
+                                            <input type="hidden" name="enderecoId" value="@e.EnderecoId" />
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">Excluir</button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+
+                <hr />
+                <h6 class="fw-semibold mb-2">Adicionar novo endereço</h6>
+
+                <form asp-action="AddEndereco" asp-controller="Clientes" method="post">
+                    <input type="hidden" name="id" value="@Model.ClienteId" />
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">CEP</label>
+                            <input name="CEP" id="cep" class="form-control" placeholder="00000-000" />
+                        </div>
+                        <div class="col-md-8 mb-3">
+                            <label class="form-label">Logradouro</label>
+                            <input name="Logradouro" id="logradouro" class="form-control" />
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">Número</label>
+                            <input name="Numero" class="form-control" />
+                        </div>
+                        <div class="col-md-8 mb-3">
+                            <label class="form-label">Complemento</label>
+                            <input name="Complemento" class="form-control" />
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Bairro</label>
+                            <input name="Bairro" id="bairro" class="form-control" />
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">Cidade</label>
+                            <input name="Cidade" id="cidade" class="form-control" />
+                        </div>
+                        <div class="col-md-2 mb-3">
+                            <label class="form-label">UF</label>
+                            <input name="UF" id="uf" class="form-control" maxlength="2" />
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Tipo</label>
+                        <select name="Tipo" class="form-select">
+                            <option value="COBRANCA">Cobrança</option>
+                            <option value="ENTREGA">Entrega</option>
+                            <option value="INSTALACAO">Instalação</option>
+                        </select>
+                    </div>
+
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-dark">Adicionar endereço</button>
+                    </div>
+                </form>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        function onlyDigits(s){ return (s||"").replace(/\D/g,""); }
+        function maskCep(v){ v = onlyDigits(v).slice(0,8); return v.replace(/(\d{5})(\d{0,3})/, "$1-$2").trim(); }
+        (function init(){
+            const cep = document.getElementById('cep');
+            const uf  = document.getElementById('uf');
+            if(cep){
+                cep.addEventListener('input', ()=>{ cep.value = maskCep(cep.value); });
+                async function buscaCEP(){
+                    const raw = cep.value; const c = onlyDigits(raw);
+                    if(c.length !== 8) return;
+                    try{
+                        const r = await fetch(`https://viacep.com.br/ws/${c}/json/`);
+                        if(!r.ok) return; const d = await r.json(); if(d.erro) return;
+                        const logradouro = document.getElementById('logradouro');
+                        const bairro = document.getElementById('bairro');
+                        const cidade = document.getElementById('cidade');
+                        const uf = document.getElementById('uf');
+                        if(logradouro && d.logradouro) logradouro.value = d.logradouro;
+                        if(bairro && d.bairro) bairro.value = d.bairro;
+                        if(cidade && d.localidade) cidade.value = d.localidade;
+                        if(uf && d.uf) uf.value = d.uf;
+                        document.querySelector('input[name="Numero"]')?.focus();
+                    }catch(e){}
+                }
+                cep.addEventListener('blur', buscaCEP);
+                cep.addEventListener('keydown', (e)=>{ if(e.key==='Enter'){ e.preventDefault(); buscaCEP(); } });
+            }
+            if(uf){
+                uf.addEventListener('input', ()=>{ uf.value = uf.value.toUpperCase().slice(0,2); });
+            }
+        })();
+    </script>
+}

@@ -1,0 +1,96 @@
+﻿@{
+    ViewData["Title"] = "Minha Conta";
+    var cliente = ViewBag.Cliente as SomelTechProject.Models.Cliente;
+    var assinaturas = ViewBag.Assinaturas as IEnumerable<SomelTechProject.Models.Assinatura> ?? Enumerable.Empty<SomelTechProject.Models.Assinatura>();
+    var faturas = ViewBag.Faturas as IEnumerable<SomelTechProject.Models.Fatura> ?? Enumerable.Empty<SomelTechProject.Models.Fatura>();
+}
+
+<h2>Minha Conta</h2>
+
+<div class="row g-3 mt-1">
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <h5 class="card-title">Dados do Cliente</h5>
+                <div><strong>Nome:</strong> @cliente?.Nome</div>
+                <div><strong>Email:</strong> @cliente?.Email</div>
+                <div><strong>Telefone:</strong> @cliente?.Telefone</div>
+                <hr />
+                <form asp-controller="Account" asp-action="Logout" method="post">
+                    @Html.AntiForgeryToken()
+                    <button class="btn btn-outline-dark btn-sm">Sair</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm mb-3">
+            <div class="card-body">
+                <h5 class="card-title">Plano(s) contratado(s)</h5>
+                @if (!assinaturas.Any())
+                {
+                    <div class="text-muted">Nenhuma assinatura ativa.</div>
+                    <a class="btn btn-dark btn-sm mt-2" asp-controller="Planos" asp-action="Index">Contratar plano</a>
+                }
+                else
+                {
+                    <ul class="list-group list-group-flush">
+                        @foreach (var a in assinaturas)
+                        {
+                            <li class="list-group-item">
+                                <div class="d-flex justify-content-between">
+                                    <div>
+                                        <div class="fw-semibold">@a.Plano?.Nome</div>
+                                        <small class="text-muted">
+                                            @a.Plano?.PlanType?.Name • Início: @a.DataInicio.ToString("dd/MM/yyyy") • Venc: dia @a.DiaVencimento
+                                        </small>
+                                    </div>
+                                    <div>
+                                        <a class="btn btn-outline-dark btn-sm" asp-controller="Planos" asp-action="Detalhes" asp-route-id="@a.PlanoId">Detalhes</a>
+                                        <a class="btn btn-dark btn-sm" asp-controller="Planos" asp-action="Index">Trocar plano</a>
+                                    </div>
+                                </div>
+                            </li>
+                        }
+                    </ul>
+                }
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title">Últimas Faturas</h5>
+                @if (!faturas.Any())
+                {
+                    <div class="text-muted">Nenhuma fatura gerada.</div>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table align-middle">
+                            <thead><tr><th>#</th><th>Competência</th><th>Vencimento</th><th>Status</th><th class="text-end">Valor</th><th></th></tr></thead>
+                            <tbody>
+                                @foreach (var f in faturas)
+                                {
+                                    <tr>
+                                        <td>@f.FaturaId</td>
+                                        <td>@f.Competencia</td>
+                                        <td>@f.Vencimento.ToString("dd/MM/yyyy")</td>
+                                        <td>@f.Status?.Name</td>
+                                        <td class="text-end">@f.Valor.ToString("C")</td>
+                                        <td class="text-end">
+                                            <a class="btn btn-outline-dark btn-sm" asp-controller="Faturas" asp-action="Detalhes" asp-route-id="@f.FaturaId">Ver</a>
+                                            <a class="btn btn-dark btn-sm" asp-controller="Pagamentos" asp-action="Create" asp-route-faturaId="@f.FaturaId">Pagar</a>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+

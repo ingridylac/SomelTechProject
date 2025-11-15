@@ -1,0 +1,11 @@
+﻿@model SomelTechProject.Models.FAQ
+@{
+    ViewData["Title"] = "FAQ - Detalhes";
+}
+
+<h2>@Model.Pergunta</h2>
+<div class="card border-0 shadow-sm p-4 mt-3">
+    @Html.Raw(Model.Resposta)
+    <div class="text-muted small mt-3">Categoria: @Model.Categoria</div>
+    <a href="@Url.Action("Index", "FAQ")" class="btn btn-outline-dark mt-3">Voltar</a>
+</div>

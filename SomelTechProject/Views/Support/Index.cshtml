@@ -1,0 +1,212 @@
+﻿@model IEnumerable<SomelTechProject.Models.FAQ>
+@{
+    ViewData["Title"] = "Suporte";
+    var termo = ViewBag.Termo as string ?? "";
+    var populares = ViewBag.Populares as IEnumerable<SomelTechProject.Models.FAQ> ?? Enumerable.Empty<SomelTechProject.Models.FAQ>();
+    var activeTab = (ViewBag.Tab as string ?? "chat").ToLower();
+}
+
+<h2 class="mb-4 text-center fw-bold">Central de Suporte</h2>
+
+<ul class="nav nav-pills justify-content-center mb-4" id="supportTabs" role="tablist">
+    <li class="nav-item" role="presentation">
+        <button class="nav-link @(activeTab == "chat" ? "active" : "")" id="tab-chat" data-bs-toggle="pill" data-bs-target="#pane-chat" type="button" role="tab">Chat IA</button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link @(activeTab == "faq" ? "active" : "")" id="tab-faq" data-bs-toggle="pill" data-bs-target="#pane-faq" type="button" role="tab">FAQ</button>
+    </li>
+</ul>
+
+<div class="tab-content" id="supportTabsContent">
+    <!-- CHAT IA (altura reduzida) -->
+    <div class="tab-pane fade @(activeTab == "chat" ? "show active" : "")" id="pane-chat" role="tabpanel" aria-labelledby="tab-chat">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title">Assistente Virtual SomelTech</h5>
+                <div id="chatContainer" class="chat-container border rounded bg-white p-3 mb-3">
+                    <div id="chatMessages" class="chat-messages"></div>
+                </div>
+                <form id="chatForm" class="d-flex gap-2">
+                    <input type="hidden" id="sessaoId" value="0" />
+                    <input type="text" id="mensagem" class="form-control" placeholder="Digite sua dúvida..." autocomplete="off" />
+                    <button type="submit" class="btn btn-dark">Enviar</button>
+                </form>
+                <small class="text-muted d-block mt-2">Dica: pergunte sobre <em>planos</em>, <em>faturas</em>, <em>pagamentos</em>…</small>
+            </div>
+        </div>
+    </div>
+
+    <!-- FAQ (com Mais Frequentes + Busca + Lista Completa) -->
+    <div class="tab-pane fade @(activeTab == "faq" ? "show active" : "")" id="pane-faq" role="tabpanel" aria-labelledby="tab-faq">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title">Perguntas Frequentes</h5>
+
+                <!-- MAIS FREQUENTES -->
+                <section class="mb-4">
+                    <h6 class="text-uppercase text-muted mb-2">Mais frequentes</h6>
+                    @if (!populares.Any())
+                    {
+                        <div class="alert alert-secondary">Ainda não há perguntas populares configuradas.</div>
+                    }
+                    else
+                    {
+                        foreach (var f in populares)
+                        {
+                            <div class="faq-card shadow-sm rounded p-3 mb-3">
+                                <div class="d-flex align-items-center mb-2">
+                                    <span class="badge text-bg-secondary me-2">@f.Categoria</span>
+                                    <h6 class="mb-0">@f.Pergunta</h6>
+                                </div>
+                                <div class="faq-answer">@Html.Raw(f.Resposta)</div>
+                            </div>
+                        }
+                    }
+                </section>
+
+                <!-- BUSCA -->
+                <form class="row g-2 mb-3" id="faqSearchForm">
+                    <div class="col-md-10">
+                        <input class="form-control" type="text" id="faqTermo" placeholder="Buscar pergunta..." value="@termo" />
+                    </div>
+                    <div class="col-md-2 d-grid">
+                        <button type="submit" class="btn btn-outline-dark">Buscar</button>
+                    </div>
+                </form>
+
+                <!-- RESULTADOS / LISTA COMPLETA -->
+                <div id="faqResults">
+                    @if (!Model.Any())
+                    {
+                        <div class="alert alert-warning">Nenhuma pergunta encontrada.</div>
+                    }
+                    else
+                    {
+                        foreach (var item in Model)
+                        {
+                            <div class="faq-card shadow-sm rounded p-3 mb-3">
+                                <div class="d-flex align-items-center mb-2">
+                                    <span class="badge text-bg-secondary me-2">@item.Categoria</span>
+                                    <h6 class="mb-0">@item.Pergunta</h6>
+                                </div>
+                                <div class="faq-answer">@Html.Raw(item.Resposta)</div>
+                            </div>
+                        }
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // ======= CHAT IA (altura reduzida no CSS abaixo) =======
+        const form = document.getElementById('chatForm');
+        const msgInput = document.getElementById('mensagem');
+        const msgs = document.getElementById('chatMessages');
+        const sessaoInput = document.getElementById('sessaoId');
+
+        if (form) {
+          form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const texto = msgInput.value.trim();
+            if (!texto) return;
+
+            addMsg('user', texto);
+            msgInput.value = '';
+
+            const body = `sessaoId=${encodeURIComponent(sessaoInput.value)}&mensagem=${encodeURIComponent(texto)}`;
+            const res = await fetch('/Support/EnviarMensagem', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+              body
+            });
+            const data = await res.json();
+
+            if (data.sessaoId && sessaoInput.value === "0") {
+              sessaoInput.value = data.sessaoId;
+            }
+            addMsg('ia', data.resposta);
+          });
+        }
+
+        function addMsg(tipo, texto) {
+          const div = document.createElement('div');
+          div.className = tipo === 'user' ? 'msg msg-user' : 'msg msg-ia';
+          div.innerHTML = `<p>${texto}</p>`;
+          msgs.appendChild(div);
+          msgs.scrollTop = msgs.scrollHeight;
+        }
+
+        // ======= FAQ SEARCH (renderiza pergunta + resposta) =======
+        const faqForm = document.getElementById('faqSearchForm');
+        const faqTermo = document.getElementById('faqTermo');
+        const faqResults = document.getElementById('faqResults');
+
+        if (faqForm) {
+          faqForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const termo = faqTermo.value || '';
+            const url = `/Support/Search?termo=${encodeURIComponent(termo)}`;
+            const r = await fetch(url);
+            const html = await r.text();
+            faqResults.innerHTML = html;
+          });
+        }
+
+        // Abre a tab correta via servidor (ViewBag.Tab)
+        (function ensureActiveTab() {
+          const active = "@activeTab";
+          if (active === "faq") {
+            const btn = document.getElementById('tab-faq');
+            if (btn) btn.click();
+          }
+        })();
+    </script>
+
+    <style>
+        /* CHAT menor */
+        .chat-container {
+            height: 260px;
+            overflow-y: auto;
+        }
+
+        .msg {
+            margin: 8px 0;
+            max-width: 80%;
+            padding: 8px 12px;
+            border-radius: 12px;
+            font-size: 0.95rem;
+        }
+
+        .msg-user {
+            background-color: #0d6efd;
+            color: #fff;
+            margin-left: auto;
+            text-align: right;
+        }
+
+        .msg-ia {
+            background-color: #f1f1f1;
+            color: #333;
+            margin-right: auto;
+            text-align: left;
+        }
+
+        /* FAQ cards */
+        .faq-card {
+            background: #fff;
+            border: 1px solid #eee;
+        }
+
+            .faq-card h6 {
+                font-weight: 600;
+            }
+
+        .faq-answer {
+            color: #333;
+        }
+    </style>
+}
+

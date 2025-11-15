@@ -1,0 +1,34 @@
+﻿@{
+    ViewData["Title"] = "Registrar Pagamento";
+}
+
+<h2>Registrar Pagamento</h2>
+<form asp-action="Create" method="post" class="card p-4 shadow-sm border-0 mt-3">
+    <div class="mb-3">
+        <label class="form-label">Fatura</label>
+        <select name="FaturaId" class="form-select" asp-items="ViewBag.Faturas" required>
+            <option value="">-- Selecione a Fatura --</option>
+        </select>
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Valor Pago (R$)</label>
+        <input name="ValorPago" type="number" step="0.01" class="form-control" required />
+    </div>
+    <div class="row">
+        <div class="col-md-4 mb-3">
+            <label class="form-label">Método</label>
+            <select name="Metodo" class="form-select" asp-items="ViewBag.Metodos"></select>
+        </div>
+        <div class="col-md-4 mb-3">
+            <label class="form-label">Status</label>
+            <select name="Status" class="form-select" asp-items="ViewBag.Status"></select>
+        </div>
+        <div class="col-md-4 mb-3">
+            <label class="form-label">Transação</label>
+            <input name="TransacaoId" class="form-control" placeholder="Opcional" />
+        </div>
+    </div>
+    <div class="d-flex justify-content-end">
+        <button type="submit" class="btn btn-dark">Salvar</button>
+    </div>
+</form>

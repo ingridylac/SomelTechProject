@@ -1,0 +1,24 @@
+﻿@model SomelTechProject.Models.Pagamento
+@using System.Globalization
+@{
+    ViewData["Title"] = "Detalhes do Pagamento";
+}
+
+<h2>Pagamento #@Model.PagamentoId</h2>
+<div class="card p-4 shadow-sm border-0 mt-3">
+    <dl class="row mb-0">
+        <dt class="col-sm-4">Cliente</dt><dd class="col-sm-8">@Model.Fatura?.Assinatura?.Cliente?.Nome</dd>
+        <dt class="col-sm-4">Fatura</dt><dd class="col-sm-8">@Model.FaturaId - @Model.Fatura?.Competencia</dd>
+        <dt class="col-sm-4">Data</dt><dd class="col-sm-8">@Model.DataPagamento.ToLocalTime()</dd>
+        <dt class="col-sm-4">Método</dt><dd class="col-sm-8">@Model.Metodo</dd>
+        <dt class="col-sm-4">Valor Pago</dt><dd class="col-sm-8">@Model.ValorPago.ToString("C", CultureInfo.GetCultureInfo("pt-BR"))</dd>
+        <dt class="col-sm-4">Status</dt><dd class="col-sm-8">@Model.Status</dd>
+        <dt class="col-sm-4">Transação</dt><dd class="col-sm-8">@Model.TransacaoId</dd>
+    </dl>
+    <div class="mt-4 d-flex justify-content-end">
+        <form asp-action="Estornar" method="post" onsubmit="return confirm('Deseja estornar este pagamento?')">
+            <input type="hidden" name="id" value="@Model.PagamentoId" />
+            <button class="btn btn-outline-dark">Estornar</button>
+        </form>
+    </div>
+</div>

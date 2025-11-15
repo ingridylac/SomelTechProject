@@ -1,0 +1,21 @@
+﻿@model SomelTechProject.Models.Cliente
+@{
+    ViewData["Title"] = "Excluir Cliente";
+}
+
+<div class="alert alert-warning">
+    <h5 class="alert-heading">Confirma a exclusão deste cliente?</h5>
+    <p>Esta ação removerá o cliente <strong>@Model.Nome</strong> e, por cascata, seus endereços.</p>
+</div>
+
+<dl class="row">
+    <dt class="col-sm-2">ID</dt><dd class="col-sm-10">@Model.ClienteId</dd>
+    <dt class="col-sm-2">CPF/CNPJ</dt><dd class="col-sm-10">@Model.CpfCnpj</dd>
+    <dt class="col-sm-2">Email</dt><dd class="col-sm-10">@Model.Email</dd>
+</dl>
+
+<form asp-action="Delete" method="post">
+    <input type="hidden" asp-for="ClienteId" />
+    <a class="btn btn-outline-secondary" href="@Url.Action("Details","Clientes", new { id = Model.ClienteId })">Cancelar</a>
+    <button type="submit" class="btn btn-danger">Excluir</button>
+</form>

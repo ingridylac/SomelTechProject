@@ -1,0 +1,222 @@
+﻿@model SomelTechProject.ViewModels.ClienteCreateVM
+@{
+    ViewData["Title"] = "Novo Cliente";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0">Novo Cliente</h2>
+    <a class="btn btn-outline-secondary btn-sm" href="@Url.Action("Index","Clientes")">Voltar</a>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <form asp-action="Create" method="post">
+                    <h6 class="fw-semibold mb-3">Dados pessoais</h6>
+
+                    <div class="mb-3">
+                        <label asp-for="Nome" class="form-label">Nome/Razão social</label>
+                        <input asp-for="Nome" class="form-control" />
+                        <span asp-validation-for="Nome" class="text-danger"></span>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label asp-for="TipoPessoa" class="form-label">Tipo</label>
+                            <select asp-for="TipoPessoa" class="form-select" id="tipoPessoa">
+                                <option value="F">Pessoa Física (F)</option>
+                                <option value="J">Pessoa Jurídica (J)</option>
+                            </select>
+                            <span asp-validation-for="TipoPessoa" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-8 mb-3">
+                            <label asp-for="CpfCnpj" class="form-label">CPF/CNPJ</label>
+                            <input asp-for="CpfCnpj" class="form-control" id="cpfCnpj" />
+                            <span asp-validation-for="CpfCnpj" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="Email" class="form-label">Email</label>
+                            <input asp-for="Email" class="form-control" />
+                            <span asp-validation-for="Email" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="Telefone" class="form-label">Telefone</label>
+                            <input asp-for="Telefone" class="form-control" id="telefone" />
+                        </div>
+                    </div>
+
+                    <hr class="my-4"/>
+
+                    <h6 class="fw-semibold mb-3">Endereço principal</h6>
+
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label asp-for="CEP" class="form-label">CEP</label>
+                            <input asp-for="CEP" class="form-control" id="cep" placeholder="00000-000" />
+                            <span asp-validation-for="CEP" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-8 mb-3">
+                            <label asp-for="Logradouro" class="form-label">Logradouro</label>
+                            <input asp-for="Logradouro" class="form-control" id="logradouro" />
+                            <span asp-validation-for="Logradouro" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label asp-for="Numero" class="form-label">Número</label>
+                            <input asp-for="Numero" class="form-control" />
+                        </div>
+                        <div class="col-md-8 mb-3">
+                            <label asp-for="Complemento" class="form-label">Complemento</label>
+                            <input asp-for="Complemento" class="form-control" />
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="Bairro" class="form-label">Bairro</label>
+                            <input asp-for="Bairro" class="form-control" id="bairro" />
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label asp-for="Cidade" class="form-label">Cidade</label>
+                            <input asp-for="Cidade" class="form-control" id="cidade" />
+                            <span asp-validation-for="Cidade" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-2 mb-3">
+                            <label asp-for="UF" class="form-label">UF</label>
+                            <input asp-for="UF" class="form-control" id="uf" maxlength="2" />
+                            <span asp-validation-for="UF" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="TipoEndereco" class="form-label">Tipo</label>
+                        <select asp-for="TipoEndereco" class="form-select">
+                            <option value="COBRANCA">Cobrança</option>
+                            <option value="ENTREGA">Entrega</option>
+                            <option value="INSTALACAO">Instalação</option>
+                        </select>
+                    </div>
+
+                    <div class="form-check mb-3">
+                        <input asp-for="Status" class="form-check-input" type="checkbox" />
+                        <label asp-for="Status" class="form-check-label">Ativo</label>
+                    </div>
+
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-dark">Salvar cliente</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="alert alert-light border">
+            <div class="fw-semibold mb-1">Dica</div>
+            Você poderá adicionar **outros endereços** depois na tela de <em>Detalhes do Cliente</em>.
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        // ======= Máscaras =======
+        function onlyDigits(s){ return (s||"").replace(/\D/g,""); }
+
+        function maskCpf(v){
+            v = onlyDigits(v).slice(0,11);
+            v = v.replace(/(\d{3})(\d)/, "$1.$2");
+            v = v.replace(/(\d{3})(\d)/, "$1.$2");
+            v = v.replace(/(\d{3})(\d{1,2})$/, "$1-$2");
+            return v;
+        }
+        function maskCnpj(v){
+            v = onlyDigits(v).slice(0,14);
+            v = v.replace(/^(\d{2})(\d)/, "$1.$2");
+            v = v.replace(/^(\d{2})\.(\d{3})(\d)/, "$1.$2.$3");
+            v = v.replace(/\.(\d{3})(\d)/, ".$1/$2");
+            v = v.replace(/(\d{4})(\d{1,2})$/, "$1-$2");
+            return v;
+        }
+        function maskPhone(v){
+            v = onlyDigits(v).slice(0,11);
+            if(v.length <= 10) return v.replace(/(\d{2})(\d{4})(\d{0,4})/, "($1) $2-$3").trim();
+            return v.replace(/(\d{2})(\d{5})(\d{0,4})/, "($1) $2-$3").trim();
+        }
+        function maskCep(v){
+            v = onlyDigits(v).slice(0,8);
+            return v.replace(/(\d{5})(\d{0,3})/, "$1-$2").trim();
+        }
+
+        function applyMasks(){
+            const tipo = document.getElementById('tipoPessoa')?.value;
+            const doc = document.getElementById('cpfCnpj');
+            const tel = document.getElementById('telefone');
+            const cep = document.getElementById('cep');
+            const uf  = document.getElementById('uf');
+
+            if(doc){
+                doc.addEventListener('input', () => {
+                    doc.value = (tipo === 'J') ? maskCnpj(doc.value) : maskCpf(doc.value);
+                });
+            }
+            if(tel){
+                tel.addEventListener('input', () => { tel.value = maskPhone(tel.value); });
+            }
+            if(cep){
+                cep.addEventListener('input', () => { cep.value = maskCep(cep.value); });
+            }
+            if(uf){
+                uf.addEventListener('input', () => { uf.value = uf.value.toUpperCase().slice(0,2); });
+            }
+        }
+
+        // ======= ViaCEP =======
+        async function buscaCEP() {
+            const cepInput = document.getElementById('cep');
+            const raw = cepInput.value;
+            const cep = onlyDigits(raw);
+            if(cep.length !== 8) return;
+
+            try{
+                const resp = await fetch(`https://viacep.com.br/ws/${cep}/json/`);
+                if(!resp.ok) return;
+                const data = await resp.json();
+                if(data.erro) return;
+
+                const logradouro = document.getElementById('logradouro');
+                const bairro = document.getElementById('bairro');
+                const cidade = document.getElementById('cidade');
+                const uf = document.getElementById('uf');
+
+                if(logradouro && data.logradouro) logradouro.value = data.logradouro;
+                if(bairro && data.bairro) bairro.value = data.bairro;
+                if(cidade && data.localidade) cidade.value = data.localidade;
+                if(uf && data.uf) uf.value = data.uf;
+
+                // foca no número
+                document.querySelector('input[name="Numero"]')?.focus();
+            }catch(e){
+                // silencioso
+            }
+        }
+
+        (function init(){
+            applyMasks();
+            document.getElementById('tipoPessoa')?.addEventListener('change', applyMasks);
+            const cep = document.getElementById('cep');
+            if(cep){
+                cep.addEventListener('blur', buscaCEP);
+                // também no Enter
+                cep.addEventListener('keydown', (e)=>{ if(e.key==='Enter'){ e.preventDefault(); buscaCEP(); }});
+            }
+        })();
+    </script>
+}

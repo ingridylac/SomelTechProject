@@ -1,0 +1,41 @@
+﻿@model IEnumerable<SomelTechProject.Models.FAQ>
+@{
+    ViewData["Title"] = "Perguntas Frequentes";
+}
+
+<h2 class="mb-4 text-center fw-bold">Perguntas Frequentes</h2>
+
+<form method="get" class="mb-4 d-flex justify-content-center">
+    <input type="text" name="termo" value="@ViewBag.Termo" class="form-control w-50" placeholder="Buscar pergunta..." />
+    <button class="btn btn-dark ms-2">Buscar</button>
+</form>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-warning text-center">Nenhuma pergunta encontrada.</div>
+}
+else
+{
+    <div class="accordion" id="faqAccordion">
+        @foreach (var item in Model)
+        {
+            string collapseId = $"collapse{item.FaqId}";
+            <div class="accordion-item mb-2 shadow-sm">
+                <h2 class="accordion-header" id="heading@item.FaqId">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#@collapseId">
+                        <strong>@item.Categoria:</strong>&nbsp; @item.Pergunta
+                    </button>
+                </h2>
+                <div id="@collapseId" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                    <div class="accordion-body">@Html.Raw(item.Resposta)</div>
+                </div>
+            </div>
+        }
+    </div>
+}
+
+<div class="text-center mt-5">
+    <a asp-controller="IA" asp-action="Chat" class="btn btn-outline-dark btn-lg">
+        <i class="bi bi-robot"></i> Falar com o Assistente Virtual
+    </a>
+</div>

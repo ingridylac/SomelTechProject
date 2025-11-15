@@ -1,0 +1,78 @@
+﻿@model IEnumerable<SomelTechProject.Models.Assinatura>
+@using System.Globalization
+
+@{
+    ViewData["Title"] = "Minhas Assinaturas";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0">Minhas Assinaturas</h2>
+    <div class="d-flex gap-2">
+        <a class="btn btn-outline-secondary btn-sm" asp-controller="Account" asp-action="Dashboard">Minha Conta</a>
+        <a class="btn btn-dark btn-sm" asp-controller="Planos" asp-action="Index">Contratar novo plano</a>
+    </div>
+</div>
+
+@if (!(Model?.Any() ?? false))
+{
+    <div class="alert alert-light border">
+        Você ainda não possui assinaturas ativas.
+        <a class="alert-link" asp-controller="Planos" asp-action="Index">Explore os planos</a> para começar.
+    </div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>Plano</th>
+                    <th>Tipo</th>
+                    <th>Status</th>
+                    <th>Início</th>
+                    <th>Venc.</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var a in Model!)
+            {
+                var badge = a.Status?.Name switch
+                {
+                    "ATIVA" => "bg-success",
+                    "SUSPENSA" => "bg-warning text-dark",
+                    "CANCELADA" => "bg-secondary",
+                    _ => "bg-light text-dark"
+                };
+
+                <tr>
+                    <td class="fw-semibold">
+                        @a.Plano?.Nome
+                        <div class="small text-muted">#@a.AssinaturaId</div>
+                    </td>
+                    <td>
+                        <span class="badge bg-dark">@a.Plano?.PlanType?.Name</span>
+                    </td>
+                    <td>
+                        <span class="badge @badge">@a.Status?.Name</span>
+                    </td>
+                    <td>@a.DataInicio.ToString("dd/MM/yyyy", new CultureInfo("pt-BR"))</td>
+                    <td>dia @a.DiaVencimento</td>
+                    <td class="text-end">
+                        <div class="btn-group">
+                            <a class="btn btn-outline-dark btn-sm"
+                               asp-controller="Planos" asp-action="Detalhes" asp-route-id="@a.PlanoId">
+                                Detalhes do plano
+                            </a>
+                            <a class="btn btn-dark btn-sm"
+                               asp-controller="Faturas" asp-action="Index">
+                                Ver faturas
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+}

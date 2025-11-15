@@ -1,0 +1,91 @@
+﻿@model SomelTechProject.ViewModels.ClienteCreateVM
+@{
+    ViewData["Title"] = "Editar Cliente";
+    var clienteId = (long)ViewBag.ClienteId;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0">Editar Cliente</h2>
+    <a class="btn btn-outline-secondary btn-sm" href="@Url.Action("Details","Clientes", new { id = clienteId })">Voltar</a>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <form asp-action="Edit" method="post" asp-route-id="@clienteId">
+                    <h6 class="fw-semibold mb-3">Dados pessoais</h6>
+
+                    <div class="mb-3">
+                        <label asp-for="Nome" class="form-label">Nome/Razão social</label>
+                        <input asp-for="Nome" class="form-control" />
+                        <span asp-validation-for="Nome" class="text-danger"></span>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label asp-for="TipoPessoa" class="form-label">Tipo</label>
+                            <select asp-for="TipoPessoa" class="form-select" id="tipoPessoa">
+                                <option value="F">Pessoa Física (F)</option>
+                                <option value="J">Pessoa Jurídica (J)</option>
+                            </select>
+                            <span asp-validation-for="TipoPessoa" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-8 mb-3">
+                            <label asp-for="CpfCnpj" class="form-label">CPF/CNPJ</label>
+                            <input asp-for="CpfCnpj" class="form-control" id="cpfCnpj" />
+                            <span asp-validation-for="CpfCnpj" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="Email" class="form-label">Email</label>
+                            <input asp-for="Email" class="form-control" />
+                            <span asp-validation-for="Email" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="Telefone" class="form-label">Telefone</label>
+                            <input asp-for="Telefone" class="form-control" id="telefone" />
+                        </div>
+                    </div>
+
+                    <div class="form-check mb-3">
+                        <input asp-for="Status" class="form-check-input" type="checkbox" />
+                        <label asp-for="Status" class="form-check-label">Ativo</label>
+                    </div>
+
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-dark">Salvar alterações</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        function onlyDigits(s){ return (s||"").replace(/\D/g,""); }
+        function maskCpf(v){ v=onlyDigits(v).slice(0,11); v=v.replace(/(\d{3})(\d)/,"$1.$2"); v=v.replace(/(\d{3})(\d)/,"$1.$2"); v=v.replace(/(\d{3})(\d{1,2})$/,"$1-$2"); return v; }
+        function maskCnpj(v){ v=onlyDigits(v).slice(0,14); v=v.replace(/^(\d{2})(\d)/,"$1.$2"); v=v.replace(/^(\d{2})\.(\d{3})(\d)/,"$1.$2.$3"); v=v.replace(/\.(\d{3})(\d)/,".$1/$2"); v=v.replace(/(\d{4})(\d{1,2})$/,"$1-$2"); return v; }
+        function maskPhone(v){ v=onlyDigits(v).slice(0,11); if(v.length<=10) return v.replace(/(\d{2})(\d{4})(\d{0,4})/,"($1) $2-$3").trim(); return v.replace(/(\d{2})(\d{5})(\d{0,4})/,"($1) $2-$3").trim(); }
+
+        function applyMasks(){
+            const tipo = document.getElementById('tipoPessoa')?.value;
+            const doc = document.getElementById('cpfCnpj');
+            const tel = document.getElementById('telefone');
+            if(doc){
+                doc.addEventListener('input', ()=>{ doc.value = (tipo==='J') ? maskCnpj(doc.value) : maskCpf(doc.value); });
+            }
+            if(tel){
+                tel.addEventListener('input', ()=>{ tel.value = maskPhone(tel.value); });
+            }
+        }
+        (function init(){
+            applyMasks();
+            document.getElementById('tipoPessoa')?.addEventListener('change', applyMasks);
+        })();
+    </script>
+}

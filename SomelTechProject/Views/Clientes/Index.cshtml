@@ -1,0 +1,58 @@
+﻿@model IEnumerable<SomelTechProject.Models.Cliente>
+@{
+    ViewData["Title"] = "Clientes";
+    var q = ViewBag.Busca as string ?? "";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0">Clientes</h2>
+    <a class="btn btn-dark btn-sm" href="@Url.Action("Create","Clientes")">Novo Cliente</a>
+</div>
+
+<form method="get" class="row g-2 mb-3">
+    <div class="col-sm-8 col-md-6">
+        <input type="text" name="q" value="@q" class="form-control" placeholder="Buscar por nome ou CPF/CNPJ..." />
+    </div>
+    <div class="col-auto">
+        <button class="btn btn-outline-dark" type="submit">Buscar</button>
+    </div>
+</form>
+
+@if (!(Model?.Any() ?? false))
+{
+    <div class="alert alert-light border">Nenhum cliente encontrado.</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Nome</th>
+                    <th>Tipo</th>
+                    <th>CPF/CNPJ</th>
+                    <th>Email</th>
+                    <th>Telefone</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var c in Model)
+                {
+                    <tr>
+                        <td>@c.ClienteId</td>
+                        <td>@c.Nome</td>
+                        <td>@c.TipoPessoa</td>
+                        <td>@c.CpfCnpj</td>
+                        <td>@c.Email</td>
+                        <td>@c.Telefone</td>
+                        <td class="text-end">
+                            <a class="btn btn-sm btn-outline-dark" href="@Url.Action("Details","Clientes", new { id = c.ClienteId })">Detalhes</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

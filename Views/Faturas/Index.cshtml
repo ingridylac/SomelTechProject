@@ -1,0 +1,121 @@
+﻿@model Tuple<IEnumerable<SomelTechProject.Models.Fatura>, SomelTechProject.ViewModels.FaturaFiltroVM>
+@using System.Globalization
+@{
+    ViewData["Title"] = "Faturas";
+    var itens = Model.Item1;
+    var f = Model.Item2;
+    var statusList = (Microsoft.AspNetCore.Mvc.Rendering.SelectList)ViewBag.StatusList;
+    var clientes = (Microsoft.AspNetCore.Mvc.Rendering.SelectList)ViewBag.Clientes;
+    decimal total = ViewBag.Total ?? 0m;
+    decimal totalAberto = ViewBag.TotalAberto ?? 0m;
+}
+
+@if (TempData["MsgOk"] != null)
+{
+    <div class="alert alert-success">@TempData["MsgOk"]</div>
+}
+@if (TempData["MsgError"] != null)
+{
+    <div class="alert alert-danger">@TempData["MsgError"]</div>
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0">Faturas</h2>
+</div>
+
+<form method="get" class="row g-2 mb-3">
+    <div class="col-12 col-md-3">
+        <input name="Busca" value="@f.Busca" class="form-control" placeholder="Cliente ou competência (AAAA-MM)" />
+    </div>
+    <div class="col-6 col-md-2">
+        <select name="StatusId" class="form-select" asp-items="statusList">
+            <option value="">-- Status --</option>
+        </select>
+    </div>
+    <div class="col-6 col-md-2">
+        <select name="ClienteId" class="form-select" asp-items="clientes">
+            <option value="">-- Cliente --</option>
+        </select>
+    </div>
+    <div class="col-6 col-md-2">
+        <input name="De" type="date" value="@(f.De?.ToString("yyyy-MM-dd"))" class="form-control" />
+    </div>
+    <div class="col-6 col-md-2">
+        <input name="Ate" type="date" value="@(f.Ate?.ToString("yyyy-MM-dd"))" class="form-control" />
+    </div>
+    <div class="col-12 col-md-1 d-grid">
+        <button class="btn btn-dark" type="submit">Filtrar</button>
+    </div>
+</form>
+
+<div class="row g-3 mb-3">
+    <div class="col-12 col-md-3">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <div class="text-muted small">Valor total listado</div>
+                <div class="fs-5 fw-semibold">@total.ToString("C", CultureInfo.GetCultureInfo("pt-BR"))</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-md-3">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <div class="text-muted small">Em aberto (ABERTA/VENCIDA)</div>
+                <div class="fs-5 fw-semibold">@totalAberto.ToString("C", CultureInfo.GetCultureInfo("pt-BR"))</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (!(itens?.Any() ?? false))
+{
+    <div class="alert alert-light border">Nenhuma fatura encontrada.</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Cliente</th>
+                    <th>Comp.</th>
+                    <th>Vencimento</th>
+                    <th class="text-end">Valor</th>
+                    <th class="text-end">Descontos</th>
+                    <th>Status</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var x in itens)
+                {
+                    <tr>
+                        <td>@x.FaturaId</td>
+                        <td>@x.Assinatura?.Cliente?.Nome</td>
+                        <td>@x.Competencia</td>
+                        <td>@x.Vencimento.ToString("dd/MM/yyyy")</td>
+                        <td class="text-end">@x.Valor.ToString("C", CultureInfo.GetCultureInfo("pt-BR"))</td>
+                        <td class="text-end">@x.Descontos.ToString("C", CultureInfo.GetCultureInfo("pt-BR"))</td>
+                        <td>
+                            @{
+                                var badge = x.Status?.Name switch
+                                {
+                                    "PAGA" => "bg-success",
+                                    "ABERTA" => "bg-secondary",
+                                    "VENCIDA" => "bg-danger",
+                                    "CANCELADA" => "bg-dark",
+                                    _ => "bg-light text-dark"
+                                };
+                            }
+                            <span class="badge @badge">@x.Status?.Name</span>
+                        </td>
+                        <td class="text-end">
+                            <a class="btn btn-sm btn-outline-dark" href="@Url.Action("Details","Faturas", new { id = x.FaturaId })">Detalhes</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
